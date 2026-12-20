@@ -93,13 +93,52 @@ impl State {
 
 // ----------------------------------------------------------------------------- params
 
+/// Library references are strings (id, root path or name), but `list_libraries` returns
+/// ids as numbers and models often pass them back unquoted. Accept both.
+#[derive(Deserialize)]
+#[serde(untagged)]
+enum StrOrNum {
+    Str(String),
+    Int(i64),
+    Num(f64),
+}
+
+impl From<StrOrNum> for String {
+    fn from(v: StrOrNum) -> String {
+        match v {
+            StrOrNum::Str(s) => s,
+            StrOrNum::Int(i) => i.to_string(),
+            StrOrNum::Num(n) => n.to_string(),
+        }
+    }
+}
+
+fn lib_ref<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Option<String>, D::Error> {
+    Ok(Option::<StrOrNum>::deserialize(d)?.map(String::from))
+}
+
+/// A list of library references; a single value is taken as a one-element list.
+fn lib_refs<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Vec<String>, D::Error> {
+    #[derive(Deserialize)]
+    #[serde(untagged)]
+    enum OneOrMany {
+        Many(Vec<StrOrNum>),
+        One(StrOrNum),
+    }
+    Ok(match Option::<OneOrMany>::deserialize(d)? {
+        None => Vec::new(),
+        Some(OneOrMany::One(v)) => vec![v.into()],
+        Some(OneOrMany::Many(v)) => v.into_iter().map(String::from).collect(),
+    })
+}
+
 #[derive(Debug, Default, Deserialize, schemars::JsonSchema)]
 pub struct SearchParams {
     /// Query: words (all must match), "exact phrase", -exclude, globs (network/*switch*), re:regex. Empty lists everything that passes the filters.
     #[serde(default)]
     pub query: String,
     /// Restrict to these libraries (id, root path or name). Empty = all.
-    #[serde(default)]
+    #[serde(default, deserialize_with = "lib_refs")]
     pub libraries: Vec<String>,
     /// Restrict to a folder inside the libraries (path prefix, e.g. "network/switches").
     #[serde(default)]
@@ -121,7 +160,7 @@ pub struct GetIconParams {
     #[serde(default)]
     pub id: Option<u32>,
     /// Library (id, root path or name), with path.
-    #[serde(default)]
+    #[serde(default, deserialize_with = "lib_ref")]
     pub library: Option<String>,
     /// Path relative to the library root, with library.
     #[serde(default)]
@@ -164,7 +203,7 @@ pub struct PreviewParams {
 #[derive(Debug, Default, Deserialize, schemars::JsonSchema)]
 pub struct ListTagsParams {
     /// Restrict to these libraries (id, root path or name). Empty = all.
-    #[serde(default)]
+    #[serde(default, deserialize_with = "lib_refs")]
     pub libraries: Vec<String>,
     /// Only tags starting with this.
     #[serde(default)]
@@ -177,7 +216,7 @@ pub struct ListTagsParams {
 #[derive(Debug, Default, Deserialize, schemars::JsonSchema)]
 pub struct ListFoldersParams {
     /// Library (id, root path or name). Required when several libraries are indexed.
-    #[serde(default)]
+    #[serde(default, deserialize_with = "lib_ref")]
     pub library: Option<String>,
     /// Folder inside the library (default: its root).
     #[serde(default)]
@@ -791,5 +830,37 @@ mod tests {
         );
         assert_eq!(parse_asset_uri("iconarium://asset/x.svg"), None);
         assert_eq!(parse_asset_uri("file:///etc/passwd"), None);
+    }
+
+    #[test]
+    fn library_refs_accept_numbers() {
+        let p: ListFoldersParams =
+            serde_json::from_value(serde_json::json!({"library": 2})).unwrap();
+        assert_eq!(p.library.as_deref(), Some("2"));
+        let p: ListFoldersParams =
+            serde_json::from_value(serde_json::json!({"library": "icons"})).unwrap();
+        assert_eq!(p.library.as_deref(), Some("icons"));
+        let p: ListFoldersParams =
+            serde_json::from_value(serde_json::json!({"library": null})).unwrap();
+        assert_eq!(p.library, None);
+        let p: ListFoldersParams = serde_json::from_value(serde_json::json!({})).unwrap();
+        assert_eq!(p.library, None);
+        let p: SearchParams =
+            serde_json::from_value(serde_json::json!({"libraries": [1, "work"]})).unwrap();
+        assert_eq!(p.libraries, ["1", "work"]);
+        let p: SearchParams = serde_json::from_value(serde_json::json!({"libraries": 3})).unwrap();
+        assert_eq!(p.libraries, ["3"]);
+        let p: ListTagsParams =
+            serde_json::from_value(serde_json::json!({"libraries": null})).unwrap();
+        assert!(p.libraries.is_empty());
+        let p: GetIconParams =
+            serde_json::from_value(serde_json::json!({"library": 1, "path": "a.svg"})).unwrap();
+        assert_eq!(p.library.as_deref(), Some("1"));
+        // The advertised schema stays a plain string.
+        let schema = serde_json::to_value(schemars::schema_for!(ListFoldersParams)).unwrap();
+        assert_eq!(
+            schema["properties"]["library"]["type"],
+            serde_json::json!(["string", "null"])
+        );
     }
 }
