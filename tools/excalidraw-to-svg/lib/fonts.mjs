@@ -5,6 +5,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
+import { DOMParser } from "linkedom";
 
 // Excalidraw font-family name (lowercase) -> TTF file and the family name the TTF declares.
 // Verified by test/fonts.test.mjs: each mapping must change the outlined result vs. fallback.
@@ -68,13 +69,6 @@ function coveredByBundled(cp, hasExcalifont) {
   return false;
 }
 
-const decode = (s) =>
-  s.replace(/&(#x[0-9a-f]+|#\d+|amp|lt|gt|quot|apos);/gi, (m, e) => {
-    const k = e.toLowerCase();
-    if (k[0] === "#") return String.fromCodePoint(k[1] === "x" ? parseInt(k.slice(2), 16) : parseInt(k.slice(1), 10));
-    return { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" }[k];
-  });
-
 /**
  * Prepare an Excalidraw SVG for resvg: rewrite font families and work out which font files
  * to load. System fonts are loaded only for characters the bundled fonts lack (emoji,
@@ -86,8 +80,10 @@ export function prepareFonts(svg) {
   const rewritten = svg.replace(/font-family="([^"]*)"/g, (_, list) => `font-family="${mapFamilyList(list, files)}"`);
   const hasExcalifont = files.has(FAMILY_MAP.excalifont.file);
   let needsSystemFonts = false;
-  for (const m of rewritten.matchAll(/<text\b[^>]*>([\s\S]*?)<\/text>/g)) {
-    for (const ch of decode(m[1].replace(/<[^>]+>/g, ""))) {
+  // Read decoded text nodes for coverage only. Keep the rewritten SVG intact for resvg.
+  const document = new DOMParser().parseFromString(rewritten, "image/svg+xml");
+  for (const text of document.querySelectorAll("text")) {
+    for (const ch of text.textContent) {
       if (!coveredByBundled(ch.codePointAt(0), hasExcalifont)) {
         needsSystemFonts = true;
         break;

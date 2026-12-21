@@ -1,7 +1,7 @@
 {
   "name": "iconarium",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Iconarium — a fast desktop browser for large SVG libraries: search, preview, crop and copy into your documents.",
   "license": "MIT",
   "author": "Eric Zimmerman",
@@ -19,7 +19,8 @@
     "dev:mock": "vite --mode mock",
     "build": "tsc -b && vite build",
     "typecheck": "tsc -b",
-    "test": "vitest run",
+    "test": "vitest run && npm run test:scripts",
+    "test:scripts": "node --test scripts/e2e/watcher.test.mjs scripts/scroll-perf.test.mjs",
     "preview": "vite preview",
     "tauri": "tauri"
   },
@@ -29,7 +30,7 @@
     "@tauri-apps/plugin-dialog": "^2.8.1",
     "@tauri-apps/plugin-opener": "^2.7.0",
     "@tauri-apps/plugin-process": "^2.4.0",
-    "@tauri-apps/plugin-updater": "^2.13.1",
+    "@tauri-apps/plugin-updater": "~2.14.1",
     "lucide-react": "^1.52.0",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",

@@ -7,11 +7,13 @@
 // (to separate React/virtualization cost from SVG rasterization of the mock thumbnails).
 import { chromium } from "playwright";
 import { existsSync } from "node:fs";
+import { thumbnailRadio } from "./thumbnail-radio.mjs";
 
 const args = process.argv.slice(2);
 const arg = (n, d) => (args.includes(`--${n}`) ? args[args.indexOf(`--${n}`) + 1] : d);
 const BASE = arg("base", "http://localhost:4173");
 const SIZE = arg("size", "small");
+const sizeRadio = thumbnailRadio(SIZE);
 const exe = [process.env.CHROMIUM_PATH, "/opt/pw-browsers/chromium-1194/chrome-linux/chrome"].filter(Boolean).find((p) => existsSync(p));
 const browser = await chromium.launch({ executablePath: exe, args: ["--no-sandbox"] });
 
@@ -19,7 +21,7 @@ async function measure(hideImages, stepPx) {
   const page = await browser.newPage({ viewport: { width: 1280, height: 820 } });
   await page.goto(BASE + "/");
   await page.waitForSelector("[data-asset-id] img", { timeout: 20000 });
-  await page.getByRole("radio", { name: new RegExp(SIZE, "i") }).click();
+  await page.getByRole("radio", sizeRadio).click();
   if (hideImages) await page.addStyleTag({ content: "[data-asset-id] img{display:none!important}" });
   await page.waitForTimeout(2500);
   const r = await page.evaluate(async (step) => {

@@ -37,6 +37,21 @@ test("system fonts are loaded only for characters the bundled fonts lack", () =>
   assert.equal(prepareFonts(sample("Virgil", "שלום")).needsSystemFonts, true);
 });
 
+test("font coverage reads nested SVG text and decodes XML entities once", () => {
+  const label = '<tspan>First <tspan>&#128077;</tspan></tspan>';
+  const svg = sample("Virgil", label);
+  const prepared = prepareFonts(svg);
+  assert.equal(prepared.needsSystemFonts, true);
+  assert.equal(prepared.svg, svg);
+  assert.equal(prepareFonts(sample("Virgil", "&amp;#128077;")).needsSystemFonts, false);
+});
+
+test("font coverage counts CDATA text and ignores markup and comments", () => {
+  const content = '<tspan data-label="A > 数据库">ok</tspan><!-- 数据库 -->';
+  assert.equal(prepareFonts(sample("Virgil", content)).needsSystemFonts, false);
+  assert.equal(prepareFonts(sample("Virgil", "<![CDATA[数据库]]>")).needsSystemFonts, true);
+});
+
 test("SVGs without text pass through unchanged", () => {
   const svg = '<svg xmlns="http://www.w3.org/2000/svg"><path d="M0 0L1 1"/></svg>';
   assert.equal(outlineText(svg), svg);

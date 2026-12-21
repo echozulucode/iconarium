@@ -19,6 +19,7 @@ import { existsSync, mkdirSync, rmSync, cpSync, readdirSync, readFileSync, write
 import { join, resolve, dirname, basename } from "node:path";
 import { fileURLToPath } from "node:url";
 import net from "node:net";
+import { WATCHED_ASSET_QUERY } from "./watcher.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const argv = process.argv.slice(2);
@@ -784,17 +785,17 @@ await scenario(7, "Watcher: add, modify, delete, burst of 600", async (m, notes)
   for (let i = 1; i <= 3; i++) cpSync(join(DATA, "B/controls", srcSvgs[i]), join(dir, `e2e-added-${i}.svg`));
   await poll(async () => (await total()) === base + 3, { timeout: 15_000, what: "3 added assets" });
   m.addMs = r1(now() - t0);
-  const findOne = async (name) => {
-    const ids = await idsFor(`re:(^|/)${name.replace(/[.]/g, "\\.")}$`);
+  const findWatchedAsset = async () => {
+    const ids = await idsFor(WATCHED_ASSET_QUERY);
     return ids.length ? (await summaries(ids))[0] : null;
   };
-  const before = await findOne("e2e-added-1.svg");
+  const before = await findWatchedAsset();
   assert(before, `added file searchable (search "e2e-added" → ${JSON.stringify(await summaries(await idsFor("e2e-added")))})`);
   // modify 1 (different content and size)
   t0 = now();
   cpSync(join(DATA, "B/controls", srcSvgs[10]), join(dir, "e2e-added-1.svg"));
   const mod = await poll(async () => {
-    const s = await findOne("e2e-added-1.svg");
+    const s = await findWatchedAsset();
     return s && s.fingerprint !== before.fingerprint ? s : null;
   }, { timeout: 15_000, what: "modified fingerprint" });
   m.modifyMs = r1(now() - t0);

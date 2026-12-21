@@ -78,8 +78,8 @@ check: deps
     npx tsc -b
     cargo clippy --workspace --all-targets -- -D warnings
 
-# Run all tests (Rust core + app shell + frontend)
-test: deps
+# Run all tests (Rust workspace, frontend, script helpers and converter)
+test: deps test-excalidraw
     cargo test --workspace
     npm test
 
@@ -99,7 +99,7 @@ mcp-inspect:
 test-core:
     cargo test -p svg-core
 
-# Frontend unit tests only
+# Frontend and script unit tests
 test-ui: deps
     npm test
 

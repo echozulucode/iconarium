@@ -68,7 +68,8 @@ docs/                 plan, implementation plan, performance, Windows validation
 ## Develop and test
 
 ```sh
-just test              # all Rust + frontend tests (core includes pathological inputs)
+just test              # Rust workspace, frontend, script helpers and Excalidraw converter
+npm run test:scripts   # watcher and scroll checks without launching a browser or the desktop app
 just check             # tsc + clippy
 just dev-ui            # UI in a plain browser against the mock backend (no Rust build)
 just datasets          # deterministic test libraries A–E into ./datasets
