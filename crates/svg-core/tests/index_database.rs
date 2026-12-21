@@ -310,12 +310,8 @@ fn checked_save_skips_stale_fingerprint() {
     assert_eq!(now.state, svg_core::model::ProcessingState::Discovered);
     assert!(db.get_search_text(rec.id).unwrap().is_none());
     // Current fingerprint applies.
-    db.save_analyses_checked(&[(
-        rec.id,
-        now.fast_fingerprint.clone(),
-        analysis("fresh", "new text"),
-    )])
-    .unwrap();
+    db.save_analyses_checked(&[(rec.id, now.fast_fingerprint, analysis("fresh", "new text"))])
+        .unwrap();
     assert_eq!(
         db.get_asset(rec.id).unwrap().unwrap().state,
         svg_core::model::ProcessingState::Ready

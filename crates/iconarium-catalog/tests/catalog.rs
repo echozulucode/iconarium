@@ -152,11 +152,11 @@ fn filters_and_pagination() {
         })
         .unwrap();
     assert_eq!((p1.returned, p1.total), (4, 6));
-    let cursor = p1.next_cursor.clone().unwrap();
+    let cursor = p1.next_cursor.unwrap();
     let p2 = r
         .search(&SearchRequest {
             limit: Some(4),
-            cursor: Some(cursor.clone()),
+            cursor: Some(cursor),
             ..Default::default()
         })
         .unwrap();
@@ -321,7 +321,7 @@ fn export_svg_and_png_with_allowlist() {
                 format: ExportFormat::Png,
                 size: 64,
                 naming: ExportNaming::Original,
-                ..opts.clone()
+                ..opts
             },
             Some(&roots),
         )

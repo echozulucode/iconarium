@@ -17,7 +17,7 @@ parking_lot.workspace = true
 blake3.workspace = true
 roxmltree = "0.21"
 resvg = { version = "0.48", default-features = false, features = ["text", "system-fonts", "memmap-fonts", "raster-images"] }
-rusqlite = { version = "0.40", features = ["bundled"] }
+rusqlite = { version = "0.41", features = ["bundled"] }
 walkdir = "2"
 globset = "0.4"
 regex = "1"

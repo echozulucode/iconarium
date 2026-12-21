@@ -48,6 +48,10 @@ fn bounded<T: Send + 'static>(
     stack: usize,
     f: impl FnOnce() -> T + Send + 'static,
 ) -> Result<(T, Duration), String> {
+    // Measure one worker at a time so concurrent fixtures do not consume each
+    // other's wall-clock budget. Waiting for the slot is outside the measurement.
+    static SLOT: std::sync::Mutex<()> = std::sync::Mutex::new(());
+    let _slot = SLOT.lock().unwrap();
     let (tx, rx) = mpsc::channel();
     let started = Instant::now();
     std::thread::Builder::new()
