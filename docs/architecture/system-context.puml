@@ -1,0 +1,27 @@
+@startuml system-context
+' C4-PlantUML 2.9.0, as bundled with PlantUML 1.2024.3
+!include <C4/C4_Context>
+
+skinparam nodesep 60
+skinparam ranksep 70
+skinparam packageTitleAlignment left
+title Iconarium 0.1.1: system context
+
+LAYOUT_TOP_DOWN()
+
+Person(user, "Library user", "Keeps SVG icons or diagrams in ordinary folders and reuses them.")
+System_Ext(client, "MCP client", "AI assistant that starts a local MCP server.")
+System(iconarium, "Iconarium", "Finds, previews, crops, copies and exports SVG drawings held in local folders.")
+System_Ext(library, "SVG library folder", "The user's own folder tree. It may hold an iconarium.yaml file.")
+System_Ext(windows, "Windows desktop", "Clipboard, drag and drop, File Explorer and default apps.")
+System_Ext(github, "GitHub Releases", "Holds the installer, its signature and the update manifest.")
+
+Rel_D(user, iconarium, "Finds and reuses drawings", "Desktop app, terminal")
+Rel_R(user, client, "Asks for an icon")
+Rel_D(client, iconarium, "Searches and previews icons", "MCP over stdio")
+Rel(iconarium, library, "Reads SVGs; writes tags on request", "File I/O")
+Rel(iconarium, windows, "Copies, drags and reveals files", "Windows APIs")
+Rel(iconarium, github, "Checks for and downloads updates", "HTTPS")
+
+SHOW_LEGEND()
+@enduml

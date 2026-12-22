@@ -1,6 +1,6 @@
 project: "Iconarium"
 created: 2026-10-06
-updated: 2026-10-23
+updated: 2026-12-21
 docs:
   - file: docs/plan.md
     type: plan
@@ -18,6 +18,19 @@ docs:
   - file: docs/lessons.yaml
     type: lessons
     status: active
+  # Overviews for readers new to the project:
+  - file: docs/product-overview.md
+    type: overview
+    status: active
+    note: "What Iconarium does, with screenshots, for people deciding whether to install it"
+  - file: docs/executive-overview.md
+    type: overview
+    status: active
+    note: "One page: problem, maturity, limits, direction and recommended next step"
+  - file: docs/architecture.md
+    type: reference
+    status: active
+    note: "C4 diagrams, data flows, key decisions and evidence for 0.1.1; PlantUML sources in docs/architecture/"
   # Reference documentation that predates the tracking set (kept, not tracking docs):
   - file: docs/implementation-plan.md
     type: reference

@@ -1,0 +1,43 @@
+@startuml svg-core-components
+' C4-PlantUML 2.9.0, as bundled with PlantUML 1.2024.3
+!include <C4/C4_Component>
+
+skinparam nodesep 40
+skinparam ranksep 60
+skinparam packageTitleAlignment left
+title Iconarium 0.1.1: svg-core components
+
+LAYOUT_LEFT_RIGHT()
+
+System_Ext(library, "SVG library folder", "The user's own folder tree. It may hold an iconarium.yaml file.")
+ContainerDb(index, "Library index", "SQLite, WAL mode", "Libraries, files, metadata, extracted text and settings.")
+Boundary(core, "svg-core library", "Rust library") {
+  Component(crop, "Region crop", "Rust", "Wraps the original content in a clip.")
+  Component(normalize, "Viewer preparation", "Rust", "Gives the root a viewBox for display.")
+  Component(analysis, "SVG analysis", "roxmltree", "Parses files, applies limits, extracts size and text.")
+  Component(store, "Index store", "rusqlite", "Schema, migrations, reads and checked writes.")
+  Component(render, "Renderer", "resvg, usvg, tiny-skia", "Draws thumbnails and PNG output.")
+  Component(search, "Search catalog", "globset, regex", "Holds the catalog in memory; matches and ranks.")
+  Component(scanner, "Library scanner", "walkdir", "Finds SVG files and compares them with the index.")
+}
+Container(cli, "iconarium-cli", "Rust, rmcp", "Terminal commands and an MCP server.")
+Container(shell, "Desktop shell", "Rust, Tauri 2", "Owns app state, background work, file watching and Windows integration.")
+
+Rel(shell, normalize, "Prepares for the viewer")
+Rel(render, crop, "Renders the cropped SVG")
+Rel(shell, store, "Loads and saves")
+Rel(shell, search, "Searches one library")
+Rel(shell, render, "Renders previews and PNGs")
+Rel(store, index, "Queries and transactions", "SQL")
+Rel(render, analysis, "Checks limits first")
+Rel(shell, scanner, "Discovers files")
+Rel(cli, search, "Searches each library")
+Rel(shell, crop, "Crops a region")
+Rel(crop, analysis, "Uses the parser")
+Rel(cli, store, "Opens query-only")
+Rel(shell, analysis, "Analyzes files")
+Rel(scanner, library, "Walks the folder tree", "File I/O")
+Rel(cli, render, "Renders contact sheets")
+
+SHOW_LEGEND()
+@enduml

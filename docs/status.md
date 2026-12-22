@@ -1,18 +1,32 @@
 ---
 type: status
-updated: 2026-10-23
+updated: 2026-12-21
 current_phase: "F — Release engineering"
 blockers:
-  - "No Windows machine in the build environment: Windows build, Office paste/drag and WebView2 behaviour unverified"
+  - "Office paste/drag and WebView2 behaviour on Windows have no recorded results (docs/windows-validation.md)"
 next_actions:
-  - "Push the CI fix and confirm the run is green on windows-latest"
   - "Run the Release dry run workflow; install the artifact on a real machine"
   - "On Windows: `just dev`, then `just build-unsigned` and install the NSIS output"
   - "Work through docs/windows-validation.md and record results (issues 16, 17)"
-  - "Release dry run → tag v0.1.0 → publish; then v0.1.1 to prove the updater end to end"
+  - "Tag and publish v0.1.1 to prove the updater end to end (v0.1.0 was published 2026-10-24)"
 ---
 
 # Status Log
+
+## Session: 2026-12-21: Overview documents and status correction
+
+**Actions taken:**
+- Added `docs/architecture.md`, `docs/executive-overview.md` and `docs/product-overview.md`, linked from the README.
+- Added six C4 diagrams with their PlantUML sources in `docs/architecture/`.
+- Corrected this file's header against Git and GitHub:
+  - CI has passed on windows-latest since 2026-10-24.
+  - v0.1.0 was published on 2026-10-24.
+  - `release.yml` already passes `--config src-tauri/tauri.bundle.conf.json`, so the manual step in the 2026-10-24 entry is done.
+  - The source is at 0.1.1, which has no tag or release yet.
+
+**Outcome:** Windows and Office validation is still outstanding. Earlier entries are unchanged.
+
+---
 
 ## Session: 2026-10-24: CLI and MCP server implemented
 

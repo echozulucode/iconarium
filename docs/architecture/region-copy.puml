@@ -1,0 +1,34 @@
+@startuml region-copy
+' C4-PlantUML 2.9.0, as bundled with PlantUML 1.2024.3
+!include <C4/C4_Dynamic>
+
+skinparam nodesep 60
+skinparam ranksep 70
+skinparam packageTitleAlignment left
+title Iconarium 0.1.1: copying a region as SVG
+
+LAYOUT_LEFT_RIGHT()
+
+Person(user, "Library user", "Keeps SVG icons or diagrams in ordinary folders and reuses them.")
+Container(ui, "User interface", "React 19, TypeScript, WebView2", "Gallery, search, viewer and region selection.")
+Container_Boundary(shell, "Desktop shell") {
+  Component(commands, "Command handlers", "Tauri commands", "15 operations the interface can call.")
+  Component(output, "Clipboard and drag", "clipboard-win, drag", "Puts drawings on the clipboard or into a drag.")
+  Boundary(core, "svg-core library", "Rust library") {
+    Component(crop, "Region crop", "Rust", "Wraps the original content in a clip.")
+    Component(render, "Renderer", "resvg, usvg, tiny-skia", "Draws thumbnails and PNG output.")
+  }
+}
+System_Ext(library, "SVG library folder", "The user's own folder tree. It may hold an iconarium.yaml file.")
+System_Ext(windows, "Windows desktop", "Clipboard, drag and drop, File Explorer and default apps.")
+
+Rel(user, ui, "Selects a region and presses Ctrl+C")
+Rel(ui, commands, "Calls copy_region with the file ID and SVG coordinates")
+Rel(commands, library, "Reads the file, within the size limit")
+Rel(commands, crop, "Wraps the original content in a clip")
+Rel(commands, render, "Renders a PNG of the same region")
+Rel(commands, output, "Passes the SVG and PNG")
+Rel(output, windows, "Writes every format in one clipboard session")
+
+SHOW_LEGEND()
+@enduml
