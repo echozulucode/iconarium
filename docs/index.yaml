@@ -64,3 +64,7 @@ docs:
     type: reference
     status: active
     note: "iconarium.yaml format 1: library/folder/asset titles, descriptions, tags"
+  - file: docs/features/README.md
+    type: reference
+    status: active
+    note: "Gherkin descriptions of user-visible behavior; no runner yet, so they are not executed"
