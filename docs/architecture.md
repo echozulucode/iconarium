@@ -43,7 +43,7 @@ This is why some features differ. The app searches the one library it has open, 
 
 ### Desktop shell
 
-The user interface calls 15 commands, listens for three kinds of event, and loads pictures through two private address schemes. Behind these, a priority queue and a pool of workers keep slow work away from the interface.
+The user interface calls 15 commands, listens for three kinds of event, and loads pictures through two private address schemes. Behind these, a priority queue and a pool of workers keep slow work away from the interface. To stay readable, the diagram shows file reads for the command handlers only; the image protocols and workers read original files too.
 
 [![Component diagram of the desktop shell: commands, image protocols, library lifecycle, file watcher, events, work queue, workers, clipboard and plugins](architecture/desktop-shell-components.svg)](architecture/desktop-shell-components.svg)
 
