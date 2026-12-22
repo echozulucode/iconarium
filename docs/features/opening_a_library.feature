@@ -21,12 +21,29 @@ Feature: Opening a library
     Then the drawings from that library are shown
       And changes made while the app was closed are picked up
 
-  @unvalidated
-  Scenario: The last library's folder is gone at the next start
-    Given the folder of the last library is no longer available
+  Scenario: The last library's folder is missing at the next start
+    Given the folder of the last library can't be found
     When the user starts the app
-    Then the app starts without an open library
-      And the user is invited to choose a folder
+    Then the user is told which folder is missing
+      And the user can try again or choose another folder
+
+  Scenario: The last library's folder can't be read at the next start
+    Given the user no longer has access to the folder of the last library
+    When the user starts the app
+    Then the user is told why the folder can't be opened
+
+  @unvalidated
+  Scenario: A missing folder opens once it is available again
+    Given the user has been told that the last library's folder is missing
+      And the folder has become available again
+    When the user tries again
+    Then the drawings from that library are shown
+
+  Scenario: A slow drive does not hold up the user
+    Given the last library is on a drive that is slow to answer
+    When the user starts the app
+    Then the user is told that the app is looking for the folder
+      And the user can choose another folder
 
   @unvalidated
   Scenario: A folder without drawings says so

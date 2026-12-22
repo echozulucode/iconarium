@@ -15,6 +15,18 @@ Feature: Handling problem files
     When the user copies its path
     Then the full path of the drawing is copied
 
+  @unvalidated
+  Scenario: A file without a preview can still be found by name
+    Given a drawing that is marked as exceeding the rendering limit
+    When the user searches for part of its file name
+    Then the drawing is found
+
+  @unvalidated
+  Scenario: The text inside a file that is too large to read is not searchable
+    Given a drawing that is too large to be read in full
+    When the user searches for a word that appears only inside that drawing
+    Then the drawing is not found
+
   Scenario: A file that exceeds the limit does not open in the viewer
     Given a drawing that is marked as exceeding the rendering limit
     When the user tries to view it

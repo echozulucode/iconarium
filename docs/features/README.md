@@ -24,13 +24,14 @@ A scenario without `@unvalidated` has at least one related automated test. That 
 | Feature | Scenarios |
 |---|---|
 | [Connecting an AI assistant](connecting_an_ai_assistant.feature) | 6 |
-| [Copying and dragging drawings](copying_and_dragging_drawings.feature) | 5 |
+| [Copying and dragging drawings](copying_and_dragging_drawings.feature) | 6 |
 | [Describing a library with metadata](describing_a_library_with_metadata.feature) | 4 |
 | [Finding icons from the command line](finding_icons_from_the_command_line.feature) | 7 |
 | [Handling linked images safely](handling_linked_images_safely.feature) | 3 |
-| [Handling problem files](handling_problem_files.feature) | 6 |
+| [Handling problem files](handling_problem_files.feature) | 8 |
 | [Keeping a library up to date](keeping_a_library_up_to_date.feature) | 5 |
-| [Opening a library](opening_a_library.feature) | 6 |
+| [Opening a library](opening_a_library.feature) | 9 |
+| [Protecting the library index](protecting_the_library_index.feature) | 3 |
 | [Reusing a region](reusing_a_region.feature) | 7 |
 | [Searching by name and path](searching_by_name_and_path.feature) | 7 |
 | [Searching inside drawings](searching_inside_drawings.feature) | 5 |

@@ -17,10 +17,17 @@ Feature: Copying and dragging drawings
     Then the picture is enlarged to a usable size
 
   @unvalidated
-  Scenario: Copying several drawings copies their paths
+  Scenario: Copying several drawings copies the files and their paths
     Given several drawings are selected
     When the user copies them
-    Then the full path of each selected drawing is copied
+    Then the drawings can be pasted into a folder
+      And their full paths can be pasted as text
+
+  @unvalidated
+  Scenario: Copying only the paths of several drawings
+    Given several drawings are selected
+    When the user copies their paths
+    Then only the full path of each selected drawing is copied
 
   @unvalidated
   Scenario: Dragging one selected drawing takes the whole selection
