@@ -3,10 +3,11 @@
 //! use cached prepared statements.
 
 use std::collections::HashMap;
+use std::io::Read;
 use std::path::Path;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use rusqlite::{params, Connection, OpenFlags, OptionalExtension, Row};
+use rusqlite::{config::DbConfig, params, Connection, OpenFlags, OptionalExtension, Row};
 
 use crate::config::Settings;
 use crate::error::Result;
@@ -91,6 +92,19 @@ fn text_from_cols(r: &Row<'_>, first: usize) -> rusqlite::Result<Option<SearchTe
     }))
 }
 
+/// `user_version` as stored in the file header (big-endian, offset 60), without opening the
+/// database. `None` when there is no readable SQLite header.
+fn header_version(path: &Path) -> Option<u32> {
+    let mut header = [0u8; 64];
+    std::fs::File::open(path)
+        .ok()?
+        .read_exact(&mut header)
+        .ok()?;
+    header
+        .starts_with(b"SQLite format 3\0")
+        .then(|| u32::from_be_bytes([header[60], header[61], header[62], header[63]]))
+}
+
 /// The persistent index.
 pub struct Database {
     conn: Connection,
@@ -106,13 +120,24 @@ impl std::fmt::Debug for Database {
 
 impl Database {
     /// Open (creating if needed) the index at `path` and apply migrations.
+    /// An index from a newer build is refused before anything is written to it.
     pub fn open(path: &Path) -> Result<Self> {
         if let Some(parent) = path.parent() {
             if !parent.as_os_str().is_empty() {
                 std::fs::create_dir_all(parent)?;
             }
         }
-        Self::init(Connection::open(path)?)
+        // Usually the file header is enough, and SQLite never touches the files.
+        if let Some(version) = header_version(path) {
+            migrations::ensure_supported(version)?;
+        }
+        let conn = Connection::open(path)?;
+        // The version may still be in the write-ahead log. Closing the last connection would
+        // merge that log into the index, so allow it only once the version is known to be ours.
+        conn.set_db_config(DbConfig::SQLITE_DBCONFIG_NO_CKPT_ON_CLOSE, true)?;
+        migrations::ensure_supported(migrations::current_version(&conn)?)?;
+        conn.set_db_config(DbConfig::SQLITE_DBCONFIG_NO_CKPT_ON_CLOSE, false)?;
+        Self::init(conn)
     }
 
     /// Open an index **owned by another process** (the desktop app) for reading.

@@ -10,7 +10,7 @@ pub mod util;
 
 use app::{paths::AppPaths, AppCore};
 use std::sync::Arc;
-use svg_core::index::Database;
+use svg_core::index::recovery::open_or_replace_corrupt;
 use tauri::{Manager, RunEvent};
 
 pub fn run() {
@@ -29,17 +29,12 @@ pub fn run() {
             app.manage(LogGuard(guard));
             tracing::info!("starting Iconarium {}", env!("CARGO_PKG_VERSION"));
 
-            let db = match Database::open(&paths.db_path) {
+            // Only a damaged index is replaced; anything else is explained and left alone.
+            let db = match open_or_replace_corrupt(&paths.db_path) {
                 Ok(db) => db,
                 Err(e) => {
-                    // A corrupt index must never prevent startup: move it aside and rebuild.
-                    tracing::error!(
-                        "opening index {} failed ({e}); recreating",
-                        paths.db_path.display()
-                    );
-                    let backup = paths.db_path.with_extension("corrupt");
-                    let _ = std::fs::rename(&paths.db_path, backup);
-                    Database::open(&paths.db_path)?
+                    app::startup::report_and_exit(&handle, &e, &paths.db_path);
+                    return Ok(());
                 }
             };
             let (db_tx, db_rx) = crossbeam_channel::unbounded();

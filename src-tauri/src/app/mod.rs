@@ -6,6 +6,7 @@ pub mod events;
 pub mod library;
 pub mod logging;
 pub mod paths;
+pub mod startup;
 pub mod tempfiles;
 pub mod watch;
 
