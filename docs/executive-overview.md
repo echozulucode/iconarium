@@ -17,7 +17,7 @@ Icons and technical diagrams often collect in deep folder trees. A file name may
 - **Finds drawings.** Search covers file names, folders and the text inside each SVG.
 - **Shows them quickly.** A folder can be browsed while it is still being indexed, and opens from a saved index next time.
 - **Takes out what is needed.** A person can copy, save or drag a whole drawing or a selected region.
-- **Serves other tools.** A command-line tool and an MCP server let scripts and AI assistants search the same libraries. Both are read-only unless someone turns on export or tagging.
+- **Serves other tools.** A command-line tool and an MCP server let scripts and AI assistants search the same libraries. The MCP server is read-only unless someone turns on export or tagging.
 
 The files stay in their own folder, and the app works offline. It checks GitHub for updates when it starts.
 

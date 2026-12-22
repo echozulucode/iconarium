@@ -51,7 +51,7 @@ The installer also adds `iconarium-cli`, which searches every library you have o
 iconarium-cli search "load balancer"
 ```
 
-It can also run as an MCP server, so a compatible AI assistant can search your icons, look at a sheet of candidates and suggest one. It cannot export files or change tags unless you allow it. The [setup guide](mcp.md) covers Claude Desktop, Claude Code and VS Code.
+It can also run as an MCP server, so a compatible AI assistant can search your icons, look at a sheet of candidates and suggest one. Through that server, the assistant cannot export files or change tags unless you allow it. The [setup guide](mcp.md) covers Claude Desktop, Claude Code and VS Code.
 
 ## Built for large folders
 
