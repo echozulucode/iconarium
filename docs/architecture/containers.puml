@@ -1,0 +1,39 @@
+@startuml containers
+' C4-PlantUML 2.9.0, as bundled with PlantUML 1.2024.3
+!include <C4/C4_Container>
+
+skinparam nodesep 40
+skinparam ranksep 60
+skinparam packageTitleAlignment left
+title Iconarium 0.1.1: containers
+
+LAYOUT_LEFT_RIGHT()
+
+Person(user, "Library user", "Keeps SVG icons or diagrams in ordinary folders and reuses them.")
+System_Ext(client, "MCP client", "AI assistant that starts a local MCP server.")
+System_Boundary(app, "Iconarium") {
+  Container(ui, "User interface", "React 19, TypeScript, WebView2", "Gallery, search, viewer and region selection.")
+  ContainerDb(index, "Library index", "SQLite, WAL mode", "Libraries, files, metadata, extracted text and settings.")
+  Container(cli, "iconarium-cli", "Rust, rmcp", "Terminal commands and an MCP server.")
+  ContainerDb(thumbs, "Thumbnail cache", "PNG files", "Rendered previews, keyed by file version and size.")
+  Container(shell, "Desktop shell", "Rust, Tauri 2", "Owns app state, background work, file watching and Windows integration.")
+}
+System_Ext(library, "SVG library folder", "The user's own folder tree. It may hold an iconarium.yaml file.")
+System_Ext(windows, "Windows desktop", "Clipboard, drag and drop, File Explorer and default apps.")
+System_Ext(github, "GitHub Releases", "Holds the installer, its signature and the update manifest.")
+
+Rel(shell, library, "Scans, watches and reads", "File I/O")
+Rel(shell, thumbs, "Reads and writes previews", "File I/O")
+Rel(shell, github, "Checks for updates", "HTTPS")
+Rel(user, cli, "Runs commands", "Terminal")
+Rel(shell, index, "Reads and writes", "SQL")
+Rel(cli, index, "Queries, never writes", "SQL, query_only")
+Rel(shell, windows, "Copies, drags and reveals", "Win32, OLE")
+Rel_L(shell, ui, "Sends events", "Tauri events")
+Rel(cli, library, "Reads SVGs; writes tags on request", "File I/O")
+Rel(client, cli, "Starts it and calls tools", "MCP over stdio")
+Rel(ui, shell, "Calls commands, loads images", "Tauri IPC, image protocols")
+Rel(user, ui, "Searches, views and selects", "Mouse, keyboard")
+
+SHOW_LEGEND()
+@enduml

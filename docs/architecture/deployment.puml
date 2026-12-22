@@ -1,0 +1,41 @@
+@startuml deployment
+' C4-PlantUML 2.9.0, as bundled with PlantUML 1.2024.3
+!include <C4/C4_Deployment>
+
+skinparam nodesep 60
+skinparam ranksep 70
+skinparam packageTitleAlignment left
+title Iconarium 0.1.1: deployment
+
+LAYOUT_LEFT_RIGHT()
+
+Deployment_Node(computer, "Windows computer", "64-bit Windows") {
+  Deployment_Node(webview, "WebView2 runtime", "Windows component") {
+    Container(ui, "User interface", "React 19, TypeScript, WebView2", "Gallery, search, viewer and region selection.")
+  }
+  Deployment_Node(install, "Install folder", "%LOCALAPPDATA%\\Iconarium") {
+    Container(shell, "Desktop shell", "Rust, Tauri 2", "Owns app state, background work, file watching and Windows integration.")
+    Container(cli, "iconarium-cli", "Rust, rmcp", "Terminal commands and an MCP server.")
+  }
+  Deployment_Node(data, "App data folder", "%LOCALAPPDATA%\\com.echozed.iconarium") {
+    ContainerDb(index, "Library index", "SQLite, WAL mode", "Libraries, files, metadata, extracted text and settings.")
+    ContainerDb(thumbs, "Thumbnail cache", "PNG files", "Rendered previews, keyed by file version and size.")
+  }
+  Deployment_Node(folders, "User folders", "Any drive the user can read") {
+    System_Ext(library, "SVG library folder", "The user's own folder tree. It may hold an iconarium.yaml file.")
+  }
+}
+Deployment_Node(runner, "Release build", "GitHub Actions, windows-latest", "Builds and signs the installer when a version tag is pushed.")
+System_Ext(github, "GitHub Releases", "Holds the installer, its signature and the update manifest.")
+
+Rel(ui, shell, "Calls commands, loads images", "Tauri IPC, image protocols")
+Rel(shell, index, "Reads and writes", "SQL")
+Rel(shell, thumbs, "Reads and writes previews", "File I/O")
+Rel(shell, library, "Scans, watches and reads", "File I/O")
+Rel(cli, index, "Queries, never writes", "SQL, query_only")
+Rel(cli, library, "Reads SVGs; writes tags on request", "File I/O")
+Rel(shell, github, "Checks for updates", "HTTPS")
+Rel(runner, github, "Uploads a draft release", "HTTPS")
+
+SHOW_LEGEND()
+@enduml

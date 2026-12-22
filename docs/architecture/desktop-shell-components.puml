@@ -1,0 +1,56 @@
+@startuml desktop-shell-components
+' C4-PlantUML 2.9.0, as bundled with PlantUML 1.2024.3
+!include <C4/C4_Component>
+
+skinparam nodesep 40
+skinparam ranksep 60
+skinparam packageTitleAlignment left
+title Iconarium 0.1.1: desktop shell components
+
+LAYOUT_LEFT_RIGHT()
+
+Container(ui, "User interface", "React 19, TypeScript, WebView2", "Gallery, search, viewer and region selection.")
+Container_Boundary(shell, "Desktop shell") {
+  Component(workers, "Workers and index writer", "Rust threads", "Analyze and render files; save results in batches.")
+  Component(queue, "Work queue", "Rust", "Orders work in five priority lanes.")
+  Component(events, "Event emitter", "Tauri events", "Sends progress, catalog and thumbnail events.")
+  Component(output, "Clipboard and drag", "clipboard-win, drag", "Puts drawings on the clipboard or into a drag.")
+  Component(protocols, "Image protocols", "thumb, svgfile", "Serve thumbnails and full SVGs to the interface.")
+  Component(engine, "svg-core", "Rust library", "Headless engine, compiled into the shell.")
+  Component(commands, "Command handlers", "Tauri commands", "15 operations the interface can call.")
+  Component(watcher, "File watcher", "notify", "Groups file changes for 500 ms.")
+  Component(plugins, "Tauri plugins", "dialog, opener, updater, process", "File dialogs, File Explorer, updates and restart.")
+  Component(lifecycle, "App state and library lifecycle", "Rust", "Opens a library, scans it and holds the catalog.")
+}
+ContainerDb(thumbs, "Thumbnail cache", "PNG files", "Rendered previews, keyed by file version and size.")
+System_Ext(github, "GitHub Releases", "Holds the installer, its signature and the update manifest.")
+System_Ext(library, "SVG library folder", "The user's own folder tree. It may hold an iconarium.yaml file.")
+ContainerDb(index, "Library index", "SQLite, WAL mode", "Libraries, files, metadata, extracted text and settings.")
+System_Ext(windows, "Windows desktop", "Clipboard, drag and drop, File Explorer and default apps.")
+
+Rel(commands, engine, "Crops and renders")
+Rel(ui, commands, "Calls", "Tauri IPC")
+Rel(lifecycle, queue, "Queues new and changed files")
+Rel(commands, output, "Copies and drags")
+Rel(ui, protocols, "Loads images", "thumb, svgfile")
+Rel(engine, index, "Reads and writes", "SQL")
+Rel(ui, plugins, "Checks for and installs updates", "Tauri IPC")
+Rel(workers, thumbs, "Writes previews", "File I/O")
+Rel(protocols, engine, "Prepares the full SVG")
+Rel(workers, engine, "Analyzes, renders and saves")
+Rel(watcher, lifecycle, "Reports changed paths")
+Rel(commands, plugins, "Save dialog, reveal, open")
+Rel(plugins, github, "Downloads signed updates", "HTTPS")
+Rel(commands, lifecycle, "Opens libraries, reads state")
+Rel_L(events, ui, "Notifies", "Tauri events")
+Rel(lifecycle, watcher, "Starts after a scan")
+Rel(protocols, thumbs, "Reads cached previews", "File I/O")
+Rel(protocols, queue, "Requests a missing preview")
+Rel(lifecycle, events, "Reports progress")
+Rel(workers, queue, "Takes the next job")
+Rel(output, windows, "Sets clipboard, starts drag", "Win32, OLE")
+Rel(watcher, library, "Watches for changes", "File notifications")
+Rel(lifecycle, engine, "Scans, indexes and searches")
+
+SHOW_LEGEND()
+@enduml

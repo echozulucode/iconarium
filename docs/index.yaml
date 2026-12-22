@@ -30,7 +30,7 @@ docs:
   - file: docs/architecture.md
     type: reference
     status: active
-    note: "System diagram, parts, data flows and key decisions for 0.1.1"
+    note: "C4 diagrams, data flows, key decisions and evidence for 0.1.1; PlantUML sources in docs/architecture/"
   # Reference documentation that predates the tracking set (kept, not tracking docs):
   - file: docs/implementation-plan.md
     type: reference

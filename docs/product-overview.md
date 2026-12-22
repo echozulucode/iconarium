@@ -37,11 +37,13 @@ Start with plain words, then narrow down when you need to:
 
 ## Take only the part you need
 
-Open a drawing, zoom in and drag a box around one area. Copy or save it as an SVG or a PNG. Backgrounds stay transparent unless you choose a white one when copying a PNG. In an SVG copy, text stays text.
+Open a drawing, press `S` and drag a box around one area. Copy or save it as an SVG or a PNG, or drag it out as an SVG file. Backgrounds stay transparent unless you choose a white one when copying a PNG. In an SVG copy, text stays text.
 
 ![A region selected in a diagram, with a menu offering copy and save as SVG or PNG](screenshots/viewer-region-menu-light.png)
 
 An SVG region still carries the rest of the drawing, hidden from view. Use PNG if the other parts are confidential.
+
+Want the whole drawing? Select it in the gallery and press Ctrl+C. With several selected, Ctrl+C copies their file paths, and dragging hands over the files themselves. Your originals are never moved.
 
 ## Use it from a terminal or an AI assistant
 
@@ -62,8 +64,9 @@ The search engine has been tested with 50,000 generated icons. In that test, on 
 - **Early release.** The download is version 0.1.0. Version 0.1.1 is in the source code and has not been released.
 - **Test your paste and drag.** Iconarium offers SVG and PNG for copying and dragging, but results in Office, Visio and draw.io have not been validated.
 - **Expect a Windows warning.** The installer is not Authenticode-signed. Windows SmartScreen will ask you to confirm the first time.
+- **Windows only.** There is no macOS or Linux download.
 - **Some files have no preview.** Very large or complex SVGs are listed but not drawn. Diagrams with a lot of text take longer to appear.
 
-Iconarium installs for your user account, needs no administrator rights and works offline. It checks for updates when it starts, and you choose when to download one. It is open source under the [MIT license](../LICENSE).
+Iconarium installs for your user account, needs no administrator rights and works offline. It does not upload your drawings. It checks for updates when it starts, and you choose when to download one. It is open source under the [MIT license](../LICENSE).
 
 [Download Iconarium](https://github.com/echozulucode/iconarium/releases/latest), open a folder you know well, and search for a word you remember from one of the drawings.

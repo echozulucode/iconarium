@@ -17,6 +17,7 @@ next_actions:
 
 **Actions taken:**
 - Added `docs/architecture.md`, `docs/executive-overview.md` and `docs/product-overview.md`, linked from the README.
+- Added six C4 diagrams with their PlantUML sources in `docs/architecture/`.
 - Corrected this file's header against Git and GitHub:
   - CI has passed on windows-latest since 2026-10-24.
   - v0.1.0 was published on 2026-10-24.
