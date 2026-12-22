@@ -13,7 +13,7 @@
 //   --full-d            in 3b, also wait until dataset D is fully indexed (slow)
 //   --shots <dir>       screenshot directory (default docs/screenshots)
 //   --json <file>       write machine-readable results
-import { remote } from "webdriverio";
+import { startSession } from "./session.mjs";
 import { spawn, execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, rmSync, cpSync, readdirSync, readFileSync, writeFileSync, unlinkSync, statSync } from "node:fs";
 import { join, resolve, dirname, basename } from "node:path";
@@ -82,15 +82,8 @@ let browser = null;
 let lastSessionMs = null;
 async function startApp() {
   const t0 = now();
-  browser = await remote({
-    hostname: "127.0.0.1",
-    port: PORT,
-    logLevel: "error",
-    connectionRetryTimeout: 120_000,
-    capabilities: { "tauri:options": { application: BIN } },
-  });
+  browser = await startSession(PORT, BIN);
   lastSessionMs = now() - t0;
-  await browser.setTimeout({ script: 120_000 });
   return lastSessionMs;
 }
 async function stopApp() {
@@ -565,7 +558,7 @@ await scenario("3a", "Search: token, glob, regex, bad regex (dataset A)", async 
 await scenario(4, "Multi-selection, status count, context menu", async (m) => {
   await clearSearch();
   await poll(async () => (await pageState()).cards > 6, { what: "cards" });
-  const cards = await browser.$$("[data-asset-id]");
+  const cards = await browser.findAll("[data-asset-id]");
   const sel = async () => Number((await pageState()).selectedText.replace(/,/g, ""));
   await clickWith(cards[0]);
   assert((await sel()) === 1, `click → 1 selected (got ${await sel()})`);
@@ -605,7 +598,7 @@ await scenario(5, "Viewer: open, zoom, fit, region select, clipboard (region + g
   const homeIds = await idsFor("re:(^|/)home\\.svg$");
   await typeSearch("re:(^|/)home\\.svg$");
   await poll(async () => resultCount((await pageState()).footer) === homeIds.length, { what: "home.svg results" });
-  const card = (await browser.$$("[data-asset-id]"))[0];
+  const card = (await browser.findAll("[data-asset-id]"))[0];
   const id = Number(await card.getAttribute("data-asset-id"));
   const detail = await invoke("get_asset_detail", { id });
   m.asset = detail.relativePath;
@@ -621,18 +614,18 @@ await scenario(5, "Viewer: open, zoom, fit, region select, clipboard (region + g
   const zoomText = () =>
     browser.execute(() => ((document.querySelector('[role="dialog"]').textContent.match(/([\d,]+)%/) || [])[1] || "").replace(/,/g, ""));
   const z0 = Number(await zoomText());
-  await (await browser.$('button[title="Zoom in (+)"]')).click();
+  await browser.click('button[title="Zoom in (+)"]');
   await sleep(250);
   const z1 = Number(await zoomText());
   assert(z1 > z0, `zoom in increases zoom (${z0}% → ${z1}%)`);
-  await (await browser.$("button*=Fit")).click();
+  await browser.click('button[title="Fit to window (F)"]');
   await sleep(250);
   const z2 = Number(await zoomText());
   assert(z2 === z0, `fit restores zoom (${z2}% vs ${z0}%)`);
   m.zoom = `${z0}% → ${z1}% → fit ${z2}%`;
   await shot("05a-viewer-fit");
   // Region select drag.
-  await (await browser.$('button[title="Select region (S)"]')).click();
+  await browser.click('button[title="Select region (S)"]');
   const ir = await browser.execute(() => {
     const b = document.querySelector('[role="dialog"] img').getBoundingClientRect();
     return { x: b.left + b.width / 2, y: b.top + b.height / 2, w: b.width, h: b.height };
@@ -695,12 +688,12 @@ await scenario(5, "Viewer: open, zoom, fit, region select, clipboard (region + g
   if ((await pageState()).viewer) await keys("Escape");
   await poll(async () => !(await pageState()).viewer, { timeout: 3000, what: "viewer closed" });
   // Double-click also opens the viewer.
-  await doubleClick((await browser.$$("[data-asset-id]"))[0]);
+  await doubleClick((await browser.findAll("[data-asset-id]"))[0]);
   await poll(async () => (await pageState()).viewer, { timeout: 5000, what: "viewer (double-click)" });
   await keys("Escape");
   await poll(async () => !(await pageState()).viewer, { timeout: 3000, what: "viewer closed" });
   // Gallery Ctrl+C (single → SVG) and Ctrl+Shift+C (path text).
-  await clickWith((await browser.$$("[data-asset-id]"))[0]);
+  await clickWith((await browser.findAll("[data-asset-id]"))[0]);
   clearClipboard();
   await keys("Ctrl", "c");
   await poll(async () => clipTargets().includes("image/svg+xml"), { timeout: 10_000, what: "gallery Ctrl+C svg on clipboard" });
@@ -918,11 +911,11 @@ await scenario(8, "Dataset E (pathological): no crash, state cards, graceful vie
   await poll(async () => resultCount((await pageState()).footer) === overIds.length, { what: "over-limit file" });
   const id = overIds[0];
   const cardSel = `[data-asset-id="${id}"]`;
-  await clickWith(await browser.$(cardSel));
+  await clickWith(await browser.find(cardSel));
   await keys("Enter");
   await sleep(500);
   assert(!(await pageState()).viewer, "Enter does not open the viewer for an over-limit asset");
-  await clickWith(await browser.$(cardSel), [], { button: 2 });
+  await clickWith(await browser.find(cardSel), [], { button: 2 });
   const view = await poll(async () => {
     return browser.execute(() => {
       const it = Array.from(document.querySelectorAll('[role="menu"] [role^="menuitem"]')).find((e) => /^View/.test(e.textContent.trim()));

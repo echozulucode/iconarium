@@ -13,12 +13,12 @@ name = "iconarium_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]
-tauri-build = { version = "2", features = [] }
+tauri-build = { version = "2.8.1", features = [] }
 
 [dependencies]
 svg-core = { path = "../crates/svg-core" }
-tauri = { version = "2", features = [] }
-tauri-plugin-dialog = "2"
+tauri = { version = "2.13.1", features = [] }
+tauri-plugin-dialog = "2.9"
 tauri-plugin-opener = "2"
 # Auto-update: the updater fetches plugins.updater.endpoints (tauri.conf.json) and refuses anything
 # not signed by the matching private key. The process plugin provides the relaunch.
@@ -35,7 +35,7 @@ tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
 tracing-appender = "0.2"
 notify = "8"
 notify-debouncer-full = "0.7"
-drag = "2"
+drag = "2.2"
 raw-window-handle = "0.6"
 
 [target.'cfg(windows)'.dependencies]

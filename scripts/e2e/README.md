@@ -2,7 +2,7 @@
 
 `run.mjs` launches the **real** Iconarium binary (Rust backend + WebKitGTK WebView)
 through [`tauri-driver`](https://v2.tauri.app/develop/tests/webdriver/) and drives it with
-WebdriverIO over W3C WebDriver. Windows (WebView2) is the product target, but WebDriver for
+the W3C WebDriver client. Windows (WebView2) is the product target, but WebDriver for
 Tauri only works on Linux/WebKitGTK, so this suite runs on Linux under a virtual X display.
 
 ## One-time setup
@@ -10,7 +10,7 @@ Tauri only works on Linux/WebKitGTK, so this suite runs on Linux under a virtual
 ```sh
 sudo apt-get install -y xvfb webkit2gtk-driver xclip   # WebKitWebDriver + clipboard probe
 cargo install tauri-driver --locked
-npm install                                           # webdriverio is a devDependency
+npm install                                           # webdriver is a devDependency
 ```
 
 ## Build the app with the frontend embedded
