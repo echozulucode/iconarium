@@ -21,7 +21,7 @@ Status legend: ☐ planned · ◐ in progress · ☑ done · ⚠ needs Windows/O
 |---|---|---|
 | Clipboard on Windows | `clipboard-win` is used directly, with one clipboard open per copy: `image/svg+xml` → `PNG` → `CF_BITMAP` → optional text | clipboard-rs re-opens and closes the clipboard when it writes an image, which silently dropped the SVG format (review H1) |
 | Priority lanes | A **P4** lane for background thumbnail prefill was added under P3 analysis | Full-content search was waiting on thumbnail rendering (E2E: about 17 min for 10k diagrams on 1 worker) |
-| Limits | Added `maxNestingDepth` (256, enforced by a raw-markup pre-scan) and `maxRenderTextChars` (200k), and the per-run text cap is now enforced | Deep nesting overflowed parser/renderer stacks; MB-sized `<text>` made layout unbounded. Over-limit files remain searchable |
+| Limits | Added `maxNestingDepth` (256, enforced by a raw-markup pre-scan) and `maxRenderTextChars` (200k), and the per-run text cap is now enforced | Deep nesting overflowed parser/renderer stacks; MB-sized `<text>` made layout unbounded. Over-limit files can still be found by name; the README says when their text is searchable too |
 | Linked images | `<image href>` only resolves `data:` URIs and relative raster files inside the SVG's folder (≤ 20 MB) | Stops absolute, UNC and `..` reads during background thumbnailing (review H2) |
 | Library switching | Switches are serialized; the generation is bumped first and re-checked under the catalog lock; scan and watcher are bound to a generation | Prevents assets of two libraries mixing in one catalog (review H3) |
 | Analysis persistence | `save_analyses_checked` only applies a result if the file's fingerprint is unchanged | A file edited mid-analysis kept stale metadata (review M1) |
@@ -83,7 +83,7 @@ Known remaining limitations:
 
 | Command | Input | Output |
 |---|---|---|
-| `get_app_state` | — | `{ library: LibraryInfo \| null, recent: LibraryInfo[], scan: ScanStatus, settings: Settings }` |
+| `get_app_state` | — | `{ library: LibraryInfo \| null, lastLibrary: LastLibrary \| null, recent: LibraryInfo[], scan: ScanStatus, settings: Settings }` |
 | `open_library` | `{ path }` | `LibraryInfo` (starts background scan/reconcile) |
 | `pick_and_open_library` | — | `LibraryInfo \| null` |
 | `search` | `{ query, limit? }` | binary `u32[]` asset IDs (ranked; path order when query empty) |

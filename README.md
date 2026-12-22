@@ -134,4 +134,6 @@ Bump forward and never re-tag a published version: clients that already read `la
   - `re:^valve-\d+` (regex)
 - Region selections are stored in SVG user units. Crops get a canvas that starts at `0,0` and keep text, defs and gradients.
 - Copy and export keep transparency unless you choose "with White Background". Ctrl+C depends on context: the selected region, otherwise the whole SVG. When several gallery items are selected, it copies the files and their paths, so you can paste files into Explorer or paths into a text editor. Ctrl+Shift+C copies only the paths.
-- Files over the complexity limits stay listed and searchable but aren't rendered. The limits are file size, node count, nesting depth, embedded images and text volume. Adjust them in settings (`limits`).
+- Files over a complexity limit stay listed and can be found by name and path, but aren't rendered. Adjust the limits in settings (`limits`).
+  - Over the embedded-image or text-volume limit: the text inside the file is still searchable.
+  - Over the file-size, node-count or nesting-depth limit: the text inside is not searchable, because the file is not read in full.
