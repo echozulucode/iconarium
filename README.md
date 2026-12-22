@@ -4,6 +4,7 @@ A fast Windows desktop app for browsing, searching, previewing, region-cropping,
 
 Built with Rust and Tauri 2 on the backend, and React 19, TypeScript, Tailwind v4 and Zustand on the frontend. The index is stored in SQLite and rendering uses resvg.
 
+- New here? Start with the [product overview](docs/product-overview.md), the one-page [executive overview](docs/executive-overview.md) or the [architecture](docs/architecture.md).
 - The product spec, phase status and decisions are in `docs/plan.md`; the session log is `docs/status.md`.
 - Open issues and lessons learned are in `docs/issues.yaml` and `docs/lessons.yaml` (`docs/index.yaml` lists every doc).
 - The build plan, contracts and deviations are in `docs/implementation-plan.md`.
