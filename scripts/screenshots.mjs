@@ -64,6 +64,15 @@ async function run(scheme) {
     await page.context().close();
   }
 
+  // 1b. The last library is not open
+  for (const status of ["missing", "failed", "checking"]) {
+    const page = await newPage(scheme, `?mock=${status}`);
+    await page.waitForSelector("text=Choose another folder");
+    await sleep(300);
+    await shot(page, `last-library-${status}-${scheme}`);
+    await page.context().close();
+  }
+
   // 2. Gallery mid-scan
   {
     const page = await newPage(scheme, "?mock=scan");

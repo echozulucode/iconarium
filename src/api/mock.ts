@@ -3,6 +3,8 @@
 //
 // URL switches (dev only):  ?mock=empty  → start without a library
 //                           ?mock=scan   → start the default library with a fresh discovery scan
+//                           ?mock=missing | failed | checking → the last library is not open;
+//                             the first retry fails, the second one opens it
 import type { Backend, Unlisten } from "./backend";
 import { AppError } from "./errors";
 import { generateLibrary, svgFor, type LibrarySpec, type MockAsset } from "./mocklib/generate";
@@ -14,6 +16,7 @@ import type {
   AssetId,
   AssetSummary,
   CatalogChanged,
+  LastLibrary,
   LibraryInfo,
   Region,
   RegionCopyFormat,
@@ -151,8 +154,19 @@ export function createMockBackend(): Backend {
     emitScan({ phase: "idle", discovered: total, processed: total, total, message: "" });
   };
 
+  const lastStatus = (["missing", "failed", "checking"] as const).find((s) => s === mode);
+  const lastLibrary: LastLibrary | null = lastStatus
+    ? {
+        path: LIBRARIES[1].info.path,
+        displayName: LIBRARIES[1].info.displayName,
+        status: lastStatus,
+        message: lastStatus === "failed" ? "Access is denied. (os error 5)" : null,
+      }
+    : null;
+  let failedRetries = 0;
+
   // Initial state
-  if (mode !== "empty") {
+  if (mode !== "empty" && !lastLibrary) {
     const def = LIBRARIES[0];
     if (mode === "scan") {
       load(def, false);
@@ -226,6 +240,7 @@ export function createMockBackend(): Backend {
       await sleep(20);
       return {
         library: current?.def.info ?? null,
+        lastLibrary: current ? null : lastLibrary,
         recent: recents(),
         scan: { ...scan },
         settings: { ...settings },
@@ -240,6 +255,7 @@ export function createMockBackend(): Backend {
 
     async openLibrary(path: string) {
       await sleep(30);
+      if (path === lastLibrary?.path && failedRetries++ === 0) throw new AppError("not_found", `Folder not found: ${path}`);
       const def =
         libs.get(path) ??
         ({

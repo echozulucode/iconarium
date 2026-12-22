@@ -1,7 +1,7 @@
 //! Library lifecycle: open/restore, progressive scan + reconcile, incremental changes.
 
 use super::events::{ChangeReason, ScanPhase};
-use super::{ActiveLibrary, AppCore};
+use super::{ActiveLibrary, AppCore, LastLibrary, LastLibraryStatus};
 use crate::error::{CmdError, CmdResult};
 use crate::preview::cache;
 use crate::preview::queue::{JobFlags, P2, P3, P4};
@@ -23,13 +23,31 @@ fn normalize_root(path: &str) -> CmdResult<PathBuf> {
     } else {
         PathBuf::from(trimmed)
     };
-    if !p.is_dir() {
-        return Err(CmdError::new(
+    // An unreadable folder must not be scanned: it would look empty and clear its index entries.
+    match check_folder(&p) {
+        Ok(()) => Ok(p),
+        Err((_, Some(reason))) => Err(CmdError::new("io", format!("{}: {reason}", p.display()))),
+        Err((_, None)) => Err(CmdError::new(
             "not_found",
             format!("Folder not found: {}", p.display()),
-        ));
+        )),
     }
-    Ok(p)
+}
+
+/// Whether a library folder can be read; if not, what to tell the user.
+fn check_folder(path: &Path) -> Result<(), (LastLibraryStatus, Option<String>)> {
+    use std::io::ErrorKind;
+    match std::fs::read_dir(path) {
+        Ok(_) => Ok(()),
+        Err(e) => Err(match e.kind() {
+            ErrorKind::NotFound => (LastLibraryStatus::Missing, None),
+            ErrorKind::PermissionDenied | ErrorKind::NotADirectory => {
+                (LastLibraryStatus::Failed, Some(e.to_string()))
+            }
+            // Unplugged drives and unreachable shares report many different errors.
+            _ => (LastLibraryStatus::Missing, Some(e.to_string())),
+        }),
+    }
 }
 
 fn display_name(root: &Path) -> String {
@@ -113,13 +131,36 @@ impl AppCore {
         Ok(info)
     }
 
-    /// Reopen the most recently used library at startup (if it still exists).
+    /// Reopen the most recently used library at startup. If that fails, the index keeps the
+    /// library and the UI explains why it is not open. Runs on its own thread, because an
+    /// unreachable network folder can take a long time to answer.
     pub fn restore_last_library(self: &Arc<Self>) {
         let recent = self.db.lock().recent_libraries(1).unwrap_or_default();
         if let Some(lib) = recent.into_iter().next() {
-            if Path::new(&lib.path).is_dir() {
-                if let Err(e) = self.open_library(&lib.path) {
-                    tracing::warn!("restoring {}: {e}", lib.path);
+            let set = |status, message| {
+                *self.last_library.write() = Some(LastLibrary {
+                    path: lib.path.clone(),
+                    display_name: lib.display_name.clone(),
+                    status,
+                    message,
+                });
+            };
+            set(LastLibraryStatus::Checking, None);
+            let problem = match check_folder(Path::new(&lib.path)) {
+                // The user opened another folder while this one was being checked.
+                _ if self.active().is_some() => None,
+                Ok(()) => self
+                    .open_library(&lib.path)
+                    .err()
+                    .map(|e| (LastLibraryStatus::Failed, Some(e.message))),
+                Err(p) => Some(p),
+            };
+            if let Some((status, message)) = problem {
+                tracing::warn!("restoring {}: {status:?} {message:?}", lib.path);
+                set(status, message);
+                // The UI may have stopped waiting already; make it read the state again.
+                if self.active().is_none() {
+                    self.events.emit_load_now(0);
                 }
             }
         }
@@ -429,5 +470,27 @@ impl AppCore {
             std::thread::sleep(Duration::from_millis(100));
         }
         self.run_scan(lib_id, root, &cancel, false, gen);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn folder_check_tells_missing_from_unreadable() {
+        let here = Path::new(env!("CARGO_MANIFEST_DIR"));
+        assert!(check_folder(here).is_ok());
+
+        let (status, message) = check_folder(&here.join("no-such-folder/icons")).unwrap_err();
+        assert_eq!(status, LastLibraryStatus::Missing);
+        assert!(message.is_none());
+
+        // A file where the folder used to be: it exists, but can't be opened as a library.
+        let (status, message) = check_folder(&here.join("Cargo.toml")).unwrap_err();
+        assert_eq!(status, LastLibraryStatus::Failed);
+        assert!(message.is_some());
+        let err = normalize_root(&here.join("Cargo.toml").to_string_lossy()).unwrap_err();
+        assert_eq!(err.kind, "io");
     }
 }

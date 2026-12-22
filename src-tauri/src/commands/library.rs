@@ -1,5 +1,5 @@
 use crate::app::events::ScanStatus;
-use crate::app::AppCore;
+use crate::app::{AppCore, LastLibrary};
 use crate::error::{CmdError, CmdResult};
 use serde::Serialize;
 use std::sync::Arc;
@@ -13,6 +13,8 @@ use tauri_plugin_dialog::DialogExt;
 #[serde(rename_all = "camelCase")]
 pub struct AppStateDto {
     library: Option<LibraryInfo>,
+    /// Why the previous library is not open, if it isn't.
+    last_library: Option<LastLibrary>,
     recent: Vec<LibraryInfo>,
     scan: ScanStatus,
     settings: Settings,
@@ -25,8 +27,13 @@ pub async fn get_app_state(core: State<'_, Arc<AppCore>>) -> CmdResult<AppStateD
     tauri::async_runtime::spawn_blocking(move || {
         core.wait_restore(Duration::from_secs(3));
         let recent = core.db.lock().recent_libraries(10)?;
+        let library = core.active().map(|a| a.info);
         Ok(AppStateDto {
-            library: core.active().map(|a| a.info),
+            last_library: match library {
+                Some(_) => None,
+                None => core.last_library.read().clone(),
+            },
+            library,
             recent,
             scan: core.events.status(),
             settings: core.settings(),

@@ -14,6 +14,7 @@ use crate::preview::queue::WorkQueue;
 use crate::preview::worker::DbWrite;
 use crossbeam_channel::Sender;
 use parking_lot::{Condvar, Mutex, RwLock};
+use serde::Serialize;
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
@@ -35,6 +36,25 @@ pub struct ActiveLibrary {
     pub root: PathBuf,
 }
 
+/// The library from the previous session, while it is not open.
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct LastLibrary {
+    pub path: String,
+    pub display_name: String,
+    pub status: LastLibraryStatus,
+    /// The system's reason, when it says more than "not found".
+    pub message: Option<String>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum LastLibraryStatus {
+    Checking,
+    Missing,
+    Failed,
+}
+
 pub struct AppCore {
     pub app: AppHandle,
     pub paths: AppPaths,
@@ -42,6 +62,8 @@ pub struct AppCore {
     pub catalog: RwLock<Catalog>,
     pub settings: RwLock<Settings>,
     pub active: RwLock<Option<ActiveLibrary>>,
+    /// Set by the startup restore; only meaningful while no library is active.
+    pub last_library: RwLock<Option<LastLibrary>>,
     pub events: Arc<EventHub>,
     pub queue: WorkQueue,
     /// Thumbnail requests waiting for a render, keyed by asset.
@@ -74,6 +96,7 @@ impl AppCore {
             catalog: RwLock::new(Catalog::new()),
             settings: RwLock::new(settings),
             active: RwLock::new(None),
+            last_library: RwLock::new(None),
             events,
             queue: WorkQueue::new(),
             waiters: Mutex::new(HashMap::new()),

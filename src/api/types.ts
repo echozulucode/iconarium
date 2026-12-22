@@ -109,8 +109,19 @@ export interface Settings {
   showRelativeDir: boolean;
 }
 
+/** The library from the previous session, while it is not open. */
+export interface LastLibrary {
+  path: string;
+  displayName: string;
+  status: "checking" | "missing" | "failed";
+  /** The system's reason, when it says more than "not found". */
+  message: string | null;
+}
+
 export interface AppState {
   library: LibraryInfo | null;
+  /** Null when a library is open or there was none before. */
+  lastLibrary: LastLibrary | null;
   recent: LibraryInfo[];
   scan: ScanStatus;
   settings: Settings;
