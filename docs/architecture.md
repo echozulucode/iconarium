@@ -69,7 +69,17 @@ Everything a user needs runs on their own computer. Program files, app data and 
 | Thumbnail cache | `%LOCALAPPDATA%\com.echozed.iconarium\thumbnails` | The desktop app |
 | Logs | `%LOCALAPPDATA%\com.echozed.iconarium\logs` | The desktop app; the MCP server uses a `cli` subfolder |
 
-The index holds libraries, files, SVG metadata, extracted text, thumbnail records and settings ([schema](../crates/svg-core/src/index/migrations.rs)). If it cannot be opened at startup, the app moves it aside and starts a new one ([`lib.rs`](../src-tauri/src/lib.rs)). Facts about files are rebuilt when you open the folder again; settings and the list of recent folders start over. It includes text from your drawings and is not encrypted.
+The index holds libraries, files, SVG metadata, extracted text, thumbnail records and settings ([schema](../crates/svg-core/src/index/migrations.rs)). It includes text from your drawings and is not encrypted.
+
+What happens at startup depends on why the index can't be opened ([`lib.rs`](../src-tauri/src/lib.rs)):
+
+| Problem | What the app does |
+|---|---|
+| A newer version of Iconarium made the index | Leaves the index unchanged, asks you to install the latest version, and closes |
+| The index is damaged | Moves it aside as a backup and starts a new one. Facts about files are rebuilt when you open the folder again; settings and the list of recent folders start over |
+| Anything else, such as another program locking the file | Leaves the index unchanged, shows the reason, and closes |
+
+If the last library's folder is missing or can't be read, the app names the folder and offers Retry or another folder. The library stays in the index.
 
 ## Main data flows
 
@@ -130,7 +140,7 @@ Source: [`index/database.rs`](../crates/svg-core/src/index/database.rs), [`catal
 |---|---|---|---|
 | Keep the engine free of Tauri ([`svg-core`](../crates/svg-core/src/lib.rs)) | It can be tested and measured without a window, and the command-line tool reuses it | None recorded | The shell has to pass every operation through a command or event |
 | Search in memory, store in SQLite ([`catalog.rs`](../crates/svg-core/src/search/catalog.rs)) | Partial words, paths and regular expressions all work on the same text | SQLite full-text search, whose word splitting suits paths and IDs poorly | The open library's searchable text is held in memory |
-| Refuse files above fixed limits ([`config.rs`](../crates/svg-core/src/config.rs)) | In testing, extreme files crashed the process or took many seconds to draw | Catching the failure afterwards, which is not possible for a stack overflow | Files over a limit are listed but have no preview |
+| Refuse files above fixed limits ([`config.rs`](../crates/svg-core/src/config.rs)) | In testing, extreme files crashed the process or took many seconds to draw | Catching the failure afterwards, which is not possible for a stack overflow | Files over a limit are listed and found by name, but have no preview. For some limits, the text inside is not searchable |
 | Load linked images only from the SVG's own folder ([`renderer.rs`](../crates/svg-core/src/svg/renderer.rs)) | A thumbnail must not reach network shares or unrelated files | The rendering library's default, which opens any path | Images linked from elsewhere, and linked SVG files, are missing from thumbnails |
 | Display SVGs as images ([`SvgViewer.tsx`](../src/viewer/SvgViewer.tsx)) | Scripts inside an SVG do not run | None recorded | The viewer cannot highlight or select single shapes |
 | Wrap the original content when cropping ([`crop.rs`](../crates/svg-core/src/svg/crop.rs)) | Text, gradients and definitions survive | Writing the drawing out again, which turns text into outlines | The crop file still contains the whole drawing, hidden by the clip |

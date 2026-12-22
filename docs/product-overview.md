@@ -43,7 +43,7 @@ Open a drawing, press `S` and drag a box around one area. Copy or save it as an 
 
 An SVG region still carries the rest of the drawing, hidden from view. Use PNG if the other parts are confidential.
 
-Want the whole drawing? Select it in the gallery and press Ctrl+C. With several selected, Ctrl+C copies their file paths, and dragging hands over the files themselves. Your originals are never moved.
+Want the whole drawing? Select it in the gallery and press Ctrl+C. With several selected, Ctrl+C copies the files together with their paths, and dragging hands over the files. Your originals are never moved.
 
 ## Use it from a terminal or an AI assistant
 

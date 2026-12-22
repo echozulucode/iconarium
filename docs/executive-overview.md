@@ -36,7 +36,7 @@ Iconarium keeps text and small previews from the drawings on the computer, witho
 
 - **It is released and costs little to try.** Version 0.1.0 was published on 24 October 2026.
 - **The engine holds up at size.** On a Linux virtual machine with a generated set of 50,000 icons, 95% of searches of each type tested finished in under 7 ms, and a saved library loaded in about 0.14 seconds. These figures cover the engine only, not the full app on Windows. See the [performance results](performance.md).
-- **Difficult files are contained.** Tests with deliberately broken and oversized SVGs found three serious faults, and all three were fixed. Files beyond the limits are listed without a preview.
+- **Difficult files are contained.** Tests with deliberately broken and oversized SVGs found three serious faults, and all three were fixed. Files beyond the limits are listed and can be found by name, but have no preview.
 
 ## What should hold back a wider rollout
 
