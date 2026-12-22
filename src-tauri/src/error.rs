@@ -39,7 +39,7 @@ impl From<CoreError> for CmdError {
             CoreError::Render(_) => "render_error",
             CoreError::Invalid(_) => "invalid_input",
             CoreError::Io(_) => "io",
-            CoreError::Db(_) => "database",
+            CoreError::Db(_) | CoreError::NewerSchema { .. } => "database",
             CoreError::Other(_) => "error",
         };
         let message = match e {

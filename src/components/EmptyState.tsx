@@ -1,29 +1,19 @@
-import { Folder, FolderOpen, LoaderCircle, SearchX } from "lucide-react";
+import { Folder, FolderOpen, LoaderCircle, RotateCw, SearchX } from "lucide-react";
+import type { LastLibrary } from "../api/types";
 import { formatRelativeTime } from "../lib/format";
 import { useLibrary } from "../stores/libraryStore";
 import { useSearch } from "../stores/searchStore";
 
 /** Shown when no library is open: the main call to action plus recent folders. */
 export function NoLibrary() {
-  const recent = useLibrary((s) => s.recent);
-  const opening = useLibrary((s) => s.opening);
+  const last = useLibrary((s) => s.lastLibrary);
+  const all = useLibrary((s) => s.recent);
+  const recent = last ? all.filter((r) => r.path !== last.path) : all;
   return (
     <div className="fade-in flex h-full items-center justify-center overflow-y-auto p-8">
       <div className="w-full max-w-[460px]">
         <LibraryGlyph />
-        <h1 className="mt-6 font-[family-name:var(--font-display)] text-[22px] font-semibold tracking-[-0.01em] text-fg">Open an SVG library</h1>
-        <p className="mt-1.5 max-w-[400px] text-[13.5px] leading-relaxed text-fg-muted">
-          Pick a folder of icons or diagrams. Subfolders are indexed in the background, so you can browse and search right away.
-        </p>
-        <button
-          type="button"
-          disabled={opening}
-          onClick={() => void useLibrary.getState().pickLibrary()}
-          className="focus-ring mt-5 inline-flex h-9 items-center gap-2 rounded-[8px] bg-accent px-4 text-[13px] font-semibold text-accent-fg transition-colors duration-150 hover:bg-accent-hover disabled:opacity-60"
-        >
-          {opening ? <LoaderCircle size={15} className="spin" /> : <FolderOpen size={15} />}
-          Select Folder…
-        </button>
+        {last ? <LastLibraryProblem last={last} /> : <FirstLibrary />}
         {recent.length > 0 && (
           <div className="mt-8">
             <div className="mb-1.5 text-[12px] font-medium text-fg-subtle">Recent folders</div>
@@ -49,6 +39,64 @@ export function NoLibrary() {
         )}
       </div>
     </div>
+  );
+}
+
+const TITLE = "mt-6 font-[family-name:var(--font-display)] text-[22px] font-semibold tracking-[-0.01em] text-fg break-words";
+const TEXT = "mt-1.5 max-w-[400px] text-[13.5px] leading-relaxed text-fg-muted";
+const PRIMARY =
+  "focus-ring inline-flex h-9 items-center gap-2 rounded-[8px] bg-accent px-4 text-[13px] font-semibold text-accent-fg transition-colors duration-150 hover:bg-accent-hover disabled:opacity-60";
+const SECONDARY =
+  "focus-ring inline-flex h-9 items-center gap-2 rounded-[8px] border border-line px-4 text-[13px] font-medium text-fg transition-colors duration-150 hover:bg-surface-2 disabled:opacity-60";
+
+function FirstLibrary() {
+  const opening = useLibrary((s) => s.opening);
+  return (
+    <>
+      <h1 className={TITLE}>Open an SVG library</h1>
+      <p className={TEXT}>Pick a folder of icons or diagrams. Subfolders are indexed in the background, so you can browse and search right away.</p>
+      <button type="button" disabled={opening} onClick={() => void useLibrary.getState().pickLibrary()} className={`${PRIMARY} mt-5`}>
+        {opening ? <LoaderCircle size={15} className="spin" /> : <FolderOpen size={15} />}
+        Select Folder…
+      </button>
+    </>
+  );
+}
+
+/** The previous library could not be opened at startup, or a slow drive has not answered yet. */
+function LastLibraryProblem({ last }: { last: LastLibrary }) {
+  const opening = useLibrary((s) => s.opening);
+  const checking = last.status === "checking";
+  const title = { checking: "Looking for", missing: "Can't find", failed: "Can't open" }[last.status];
+  const text = {
+    checking: "The drive is taking a while to answer. You can wait, or choose another folder.",
+    missing: "It may have been moved or renamed, or its drive may be disconnected. Nothing in your library has been removed.",
+    failed: "The folder is there, but Iconarium can't read it. Nothing in your library has been removed.",
+  }[last.status];
+  return (
+    <>
+      <div role={checking ? "status" : "alert"}>
+        <h1 className={TITLE}>
+          {title} “{last.displayName}”
+        </h1>
+        <p className="mt-1.5 break-all text-[12.5px] text-fg">{last.path}</p>
+        <p className={TEXT}>{text}</p>
+        {last.message && <p className="mt-1.5 break-words text-[12.5px] text-danger">{last.message}</p>}
+      </div>
+      <div className="mt-5 flex flex-wrap gap-2">
+        {checking ? (
+          <LoaderCircle size={20} aria-hidden className="spin mr-2 self-center text-accent" />
+        ) : (
+          <button type="button" disabled={opening} onClick={() => void useLibrary.getState().openLibrary(last.path)} className={PRIMARY}>
+            {opening ? <LoaderCircle size={15} className="spin" /> : <RotateCw size={15} />}
+            Retry
+          </button>
+        )}
+        <button type="button" disabled={opening} onClick={() => void useLibrary.getState().pickLibrary()} className={SECONDARY}>
+          <FolderOpen size={15} /> Choose another folder…
+        </button>
+      </div>
+    </>
   );
 }
 

@@ -92,16 +92,21 @@ pub fn current_version(conn: &Connection) -> Result<u32> {
     Ok(conn.query_row("PRAGMA user_version", [], |r| r.get::<_, i64>(0))? as u32)
 }
 
+/// Refuse a schema created by a newer build.
+pub fn ensure_supported(found: u32) -> Result<()> {
+    let supported = latest_version();
+    if found > supported {
+        return Err(CoreError::NewerSchema { found, supported });
+    }
+    Ok(())
+}
+
 /// Apply all pending migrations, each in its own transaction. Idempotent.
 /// Refuses to open a database created by a newer build.
 pub fn migrate(conn: &mut Connection) -> Result<u32> {
     let mut version = current_version(conn)?;
+    ensure_supported(version)?;
     let latest = latest_version();
-    if version > latest {
-        return Err(CoreError::Other(format!(
-            "index database schema v{version} is newer than this build (v{latest})"
-        )));
-    }
     while version < latest {
         let tx = conn.transaction()?;
         tx.execute_batch(MIGRATIONS[version as usize])?;

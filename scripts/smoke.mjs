@@ -70,7 +70,7 @@ await step("arrow keys move, shift extends, scroll into view", async () => {
   assert.ok(visible, "focused card scrolled into view");
 });
 
-await step("Ctrl+C single → svg, multi → paths (toast)", async () => {
+await step("Ctrl+C single → svg, multi → files and paths (toast)", async () => {
   await page.keyboard.press("Home");
   await page.keyboard.press("Control+c");
   await wait(150);
@@ -78,8 +78,8 @@ await step("Ctrl+C single → svg, multi → paths (toast)", async () => {
   await page.keyboard.press("Shift+ArrowRight");
   await page.keyboard.press("Control+c");
   await wait(150);
-  assert.match(lastInfo(), /copyAssets .* path/);
-  await page.getByText("Copied 2 paths").waitFor();
+  assert.match(lastInfo(), /copyAssets .* svg/);
+  await page.getByText("Copied 2 files and their paths").waitFor();
   await page.keyboard.press("Control+Shift+C");
   await wait(150);
   assert.match(lastInfo(), /copyAssets .* path/);

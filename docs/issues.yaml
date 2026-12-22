@@ -229,3 +229,18 @@ issues:
         outcome: "`just ci` green on 1.97.0 locally; CI now uses the same compiler and clippy"
     resolution: "Pinned toolchain; bump deliberately with `just ci`"
     lesson: "With `-D warnings`, pin the Rust toolchain. Otherwise every stable release can break CI with new lints."
+
+  - id: 21
+    date: 2026-12-21
+    title: "Opening a newer or locked index discarded the settings"
+    status: resolved
+    description: |
+      Any failure to open the index at startup renamed it and created a new one, including the
+      deliberate refusal of a newer schema. The settings and recent folders were lost. An earlier
+      backup was overwritten, and the write-ahead log was left behind.
+    attempts:
+      - date: 2026-12-21
+        action: "Replace the index only when SQLite reports damage; otherwise show a dialog and exit"
+        outcome: "Files are byte-identical after a newer index is refused; tests/index_recovery.rs"
+    resolution: "svg-core index/recovery.rs, src-tauri app/startup.rs"
+    lesson: "Recover automatically only from the error you can identify. Treat every other failure as data worth keeping."

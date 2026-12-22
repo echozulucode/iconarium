@@ -1,12 +1,13 @@
 import { create } from "zustand";
 import { errorMessage } from "../api/errors";
-import type { LibraryInfo, ScanStatus, Settings } from "../api/types";
+import type { LastLibrary, LibraryInfo, ScanStatus, Settings } from "../api/types";
 import { backend } from "../app/backendRef";
 import { toast } from "./uiStore";
 
 interface LibraryState {
   ready: boolean;
   library: LibraryInfo | null;
+  lastLibrary: LastLibrary | null;
   recent: LibraryInfo[];
   scan: ScanStatus;
   settings: Settings | null;
@@ -28,6 +29,7 @@ const IDLE: ScanStatus = { phase: "idle", discovered: 0, processed: 0, total: 0,
 export const useLibrary = create<LibraryState>((set, get) => ({
   ready: false,
   library: null,
+  lastLibrary: null,
   recent: [],
   scan: IDLE,
   settings: null,
@@ -42,7 +44,7 @@ export const useLibrary = create<LibraryState>((set, get) => ({
   async refreshAppState() {
     try {
       const s = await backend().getAppState();
-      set({ library: s.library, recent: s.recent, scan: s.scan, settings: s.settings, totalAssets: s.totalAssets });
+      set({ library: s.library, lastLibrary: s.lastLibrary, recent: s.recent, scan: s.scan, settings: s.settings, totalAssets: s.totalAssets });
     } catch (e) {
       toast.error("Couldn't load application state", errorMessage(e));
     }

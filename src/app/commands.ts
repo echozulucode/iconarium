@@ -8,7 +8,7 @@ import { useViewer } from "../stores/viewerStore";
 import { backend } from "./backendRef";
 
 const COPY_LABEL: Record<AssetCopyFormat, (n: number) => string> = {
-  svg: (n) => (n > 1 ? `Copied ${n} SVGs` : "Copied SVG"),
+  svg: (n) => (n > 1 ? `Copied ${n} files and their paths` : "Copied SVG"),
   png: (n) => (n > 1 ? `Copied ${n} PNGs` : "Copied PNG"),
   png_white: () => "Copied PNG with white background",
   path: (n) => (n > 1 ? `Copied ${n} paths` : "Copied path"),
@@ -88,11 +88,11 @@ export function openViewer(id: number): void {
   void useViewer.getState().open(id);
 }
 
-/** Context-aware Ctrl+C in the gallery (plan §29): multi → paths, single → SVG. */
+/** Ctrl+C in the gallery. The backend copies one SVG as a drawing, several as files plus paths. */
 export function galleryCopy(): void {
   const ids = useSelection.getState().ordered();
   if (ids.length === 0) return;
-  void copyAssets(ids, ids.length > 1 ? "path" : "svg");
+  void copyAssets(ids, "svg");
 }
 
 /** Context-aware Ctrl+C in the viewer: region → cropped SVG, else whole SVG. */
