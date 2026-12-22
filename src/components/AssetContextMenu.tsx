@@ -1,4 +1,4 @@
-import { Copy, ExternalLink, Eye, FileCode2, FileText, FolderSearch, Hand, Image, Info, Link2, X } from "lucide-react";
+import { Copy, ExternalLink, Eye, FileCode2, Files, FileText, FolderSearch, Hand, Image, Info, Link2, X } from "lucide-react";
 import { useMemo } from "react";
 import { copyAssets, openExternal, openViewer, revealAssets } from "../app/commands";
 import { formatCount, modKey } from "../lib/format";
@@ -29,7 +29,8 @@ export function buildItems(ids: number[], primary: number): MenuEntry[] {
         onSelect: () => {},
       },
       { type: "separator", id: "s0" },
-      { id: "paths", label: "Copy Paths", icon: <Link2 size={15} />, shortcut: `${modKey}+C`, onSelect: () => void copyAssets(ids, "path") },
+      { id: "files", label: "Copy Files", icon: <Files size={15} />, shortcut: `${modKey}+C`, onSelect: () => void copyAssets(ids, "svg") },
+      { id: "paths", label: "Copy Paths", icon: <Link2 size={15} />, shortcut: `${modKey}+Shift+C`, onSelect: () => void copyAssets(ids, "path") },
       { id: "names", label: "Copy Filenames", icon: <FileText size={15} />, onSelect: () => void copyAssets(ids, "filename") },
       { type: "separator", id: "s1" },
       { id: "reveal", label: "Reveal in Explorer", icon: <FolderSearch size={15} />, onSelect: () => void revealAssets(ids) },

@@ -327,7 +327,9 @@ export function createMockBackend(): Backend {
     async copyAssets(ids: AssetId[], format: AssetCopyFormat) {
       await sleep(40);
       if (ids.length === 0) throw new AppError("invalid_argument", "Nothing selected");
-      const bad = ids.map((id) => current?.byId.get(id)).find((a) => a && (format === "svg" || format.startsWith("png")) && a.state !== "ready" && a.state !== "discovered");
+      // Several SVGs are copied as files, which needs no rendering.
+      const renders = format.startsWith("png") || (format === "svg" && ids.length === 1);
+      const bad = ids.map((id) => current?.byId.get(id)).find((a) => a && renders && a.state !== "ready" && a.state !== "discovered");
       if (bad) throw new AppError("limit_exceeded", `${bad.filename} can't be rendered (${bad.state === "parse_error" ? "invalid SVG" : "exceeds rendering limit"})`);
       info("copyAssets", ids, format);
     },

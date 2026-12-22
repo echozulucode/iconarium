@@ -133,5 +133,5 @@ Bump forward and never re-tag a published version: clients that already read `la
   - `network/*switch*.svg` (glob)
   - `re:^valve-\d+` (regex)
 - Region selections are stored in SVG user units. Crops get a canvas that starts at `0,0` and keep text, defs and gradients.
-- Copy and export keep transparency unless you choose "with White Background". Ctrl+C depends on context: the selected region, otherwise the whole SVG, or the file paths when several gallery items are selected.
+- Copy and export keep transparency unless you choose "with White Background". Ctrl+C depends on context: the selected region, otherwise the whole SVG. When several gallery items are selected, it copies the files and their paths, so you can paste files into Explorer or paths into a text editor. Ctrl+Shift+C copies only the paths.
 - Files over the complexity limits stay listed and searchable but aren't rendered. The limits are file size, node count, nesting depth, embedded images and text volume. Adjust them in settings (`limits`).

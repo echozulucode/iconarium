@@ -1,4 +1,4 @@
-import { FolderSearch, Hand, Link2, X } from "lucide-react";
+import { Files, FolderSearch, Hand, Link2, X } from "lucide-react";
 import { copyAssets, revealAssets } from "../app/commands";
 import { formatCount } from "../lib/format";
 import { useSelection } from "../stores/selectionStore";
@@ -20,6 +20,7 @@ export function MultiSelectionToolbar() {
           <Hand size={13} /> drag to copy files
         </span>
         <span className="mx-1 h-5 w-px bg-line" />
+        <BarButton onClick={() => void copyAssets(ids(), "svg")} icon={<Files size={14} />} label="Copy Files" />
         <BarButton onClick={() => void copyAssets(ids(), "path")} icon={<Link2 size={14} />} label="Copy Paths" />
         <BarButton onClick={() => void revealAssets(ids())} icon={<FolderSearch size={14} />} label="Reveal" />
         <button
